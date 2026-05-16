@@ -45,9 +45,9 @@ function createGameBoard() {
   };
 
   // checks if X or O has won and returns the symbol that won if so
-  // returns -1 if there is no win
-  // returns 1 if X wins
-  // returns 0 if O wins
+  // returns 0 if there is no win
+  // returns 2 if X wins
+  // returns 1 if O wins
   const checkWin = () => {
     let combos = findCombinations();
 
@@ -59,13 +59,13 @@ function createGameBoard() {
       // checks if a win has occured, but ignores when all the symbols are empty
       if (firstSym === secondSym && secondSym === thirdSym) {
         if (firstSym === "X") {
-          return 1;
+          return 2;
         } else if (firstSym === "O") {
-          return 0;
+          return 1;
         }
       }
     }
-    return -1;
+    return 0;
   };
 
   // this checks if there is a tie in the game
@@ -85,7 +85,7 @@ function createGameBoard() {
       }
     }
 
-    if (allFilled && checkWin() !== -1) {
+    if (allFilled && checkWin() !== 0) {
       return 1;
     } else {
       return 0;
@@ -155,15 +155,40 @@ function createGame() {
 
   let displayArray = displayController.displayArray;
 
+  // checks if the game is over
+  const isGameOver = () => {
+    if (board.checkWin() || board.checkTie()) {
+      return 1;
+    } else {
+      return 0;
+    }
+  };
+
+  // function for event listener when a box is clicked.
   const markBox = (player, i, j) => {
-    if (board.board[i][j] === "") {
+    // I couldn't remove this event listener because I need to pass in parameters
+    // but we can check inside if the game is over and in that case we don't
+    // allow the main functionality to work anymore
+    if (isGameOver()) {
+      null;
+    } else if (board.board[i][j] === "") {
       board.addSymbol(player.symbol, i, j);
       displayController.renderDisplay();
-      console.log(board);
 
+      // changes the current player
       currentPlayer = player.num === 1 ? playerO : playerX;
       console.log(currentPlayer);
     }
+  };
+
+  // resets the game
+  const resetGame = () => {
+    for (let i = 0; i < 3; i++) {
+      for (let j = 0; j < 3; j++) {
+        board.board[i][j] = "";
+      }
+    }
+    displayController.renderDisplay();
   };
 
   // put the event listeners on all the boxes
@@ -175,6 +200,8 @@ function createGame() {
       });
     }
   }
+
+  return { resetGame };
 }
 
-createGame();
+let game = createGame();
