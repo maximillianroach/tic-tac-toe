@@ -99,8 +99,21 @@ function createPlayer(sym) {
   this.symbol = sym;
 }
 
+// this is responsible for updating the display
 function createDisplayController(board) {
+  // this holds references to all the boxes, where each position corresponds to the
+  // same position in the board array
+  // you have to use board.board
   let displayArray = [];
+
+  const renderDisplay = () => {
+    for (let i = 0; i < 3; i++) {
+      for (let j = 0; j < 3; j++) {
+        curBox = displayArray[i][j];
+        curBox.textContent = board.board[i][j];
+      }
+    }
+  };
 
   const createDisplay = () => {
     const gameBox = document.querySelector(".gameBox");
@@ -109,21 +122,17 @@ function createDisplayController(board) {
       let curRow = [];
       for (let j = 0; j < 3; j++) {
         const newBox = document.createElement("div");
+
+        newBox.addEventListener("click", () => {
+          board.addSymbol("X", i, j);
+          renderDisplay();
+        });
         newBox.textContent = board.board[i][j];
         newBox.className = "box";
         gameBox.appendChild(newBox);
         curRow.push(newBox);
       }
       displayArray.push(curRow);
-    }
-  };
-
-  const renderDisplay = () => {
-    for (let i = 0; i < 3; i++) {
-      for (let j = 0; j < 3; j++) {
-        curBox = displayArray[i][j];
-        curBox.textContent = board[i][j];
-      }
     }
   };
 
