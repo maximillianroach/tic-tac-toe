@@ -95,8 +95,16 @@ function createGameBoard() {
   return { board, findCombinations, addSymbol, checkWin, checkTie };
 }
 
-function createPlayer(sym) {
-  this.symbol = sym;
+function createPlayer(sym, n) {
+  let symbol = sym;
+  let score = 0;
+  let num = n;
+
+  const resetScore = () => {
+    this.score = 0;
+  };
+
+  return { symbol, score, num };
 }
 
 // this is responsible for updating the display
@@ -122,11 +130,6 @@ function createDisplayController(board) {
       let curRow = [];
       for (let j = 0; j < 3; j++) {
         const newBox = document.createElement("div");
-
-        newBox.addEventListener("click", () => {
-          board.addSymbol("X", i, j);
-          renderDisplay();
-        });
         newBox.textContent = board.board[i][j];
         newBox.className = "box";
         gameBox.appendChild(newBox);
@@ -136,13 +139,42 @@ function createDisplayController(board) {
     }
   };
 
-  return { createDisplay, renderDisplay };
+  return { displayArray, createDisplay, renderDisplay };
 }
 
-let board = createGameBoard();
+function createGame() {
+  let board = createGameBoard();
+  let playerX = createPlayer("X", 1);
+  let playerO = createPlayer("O", 0);
 
-console.log(board);
+  let currentPlayer = playerO;
 
-let displayController = createDisplayController(board);
+  let displayController = createDisplayController(board);
+  // remember that you still need to create the display after creating the displayController
+  displayController.createDisplay();
 
-displayController.createDisplay();
+  let displayArray = displayController.displayArray;
+
+  const markBox = (player, i, j) => {
+    if (board.board[i][j] === "") {
+      board.addSymbol(player.symbol, i, j);
+      displayController.renderDisplay();
+      console.log(board);
+
+      currentPlayer = player.num === 1 ? playerO : playerX;
+      console.log(currentPlayer);
+    }
+  };
+
+  // put the event listeners on all the boxes
+  for (let i = 0; i < 3; i++) {
+    for (let j = 0; j < 3; j++) {
+      let curBox = displayArray[i][j];
+      curBox.addEventListener("click", () => {
+        markBox(currentPlayer, i, j);
+      });
+    }
+  }
+}
+
+createGame();
