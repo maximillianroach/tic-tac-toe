@@ -85,7 +85,7 @@ function createGameBoard() {
       }
     }
 
-    if (allFilled && checkWin() !== 0) {
+    if (allFilled && checkWin() === 0) {
       return 1;
     } else {
       return 0;
@@ -143,11 +143,19 @@ function createDisplayController(board) {
 }
 
 function createGame() {
+  const playerOBox = document.querySelector(".playerOBox");
+  const playerXBox = document.querySelector(".playerXBox");
+  const messageBox = document.querySelector(".message");
+
   let board = createGameBoard();
   let playerX = createPlayer("X", 1);
   let playerO = createPlayer("O", 0);
 
+  playerOBox.textContent = `PlayerO Score: ${playerX.score}`;
+  playerXBox.textContent = `PlayerX Score: ${playerO.score}`;
+
   let currentPlayer = playerO;
+  let initialPlayer = playerO;
 
   let displayController = createDisplayController(board);
   // remember that you still need to create the display after creating the displayController
@@ -177,11 +185,27 @@ function createGame() {
 
       // changes the current player
       currentPlayer = player.num === 1 ? playerO : playerX;
-      console.log(currentPlayer);
+
+      if (board.checkWin() === 2) {
+        playerX.score += 1;
+        playerXBox.textContent = `PlayerX Score: ${playerX.score}`;
+        messageBox.textContent = "PlayerX wins";
+      } else if (board.checkWin() === 1) {
+        playerO.score += 1;
+        playerOBox.textContent = `PlayerO Score: ${playerO.score}`;
+        messageBox.textContent = "PlayerO wins";
+      } else if (board.checkTie() === 1) {
+        messageBox.textContent = `A tie!`;
+      } else {
+        messageBox.textContent = `Player${currentPlayer.num === 1 ? "X" : "O"}'s turn`;
+      }
     }
   };
 
   // resets the game
+  // changes all the elements in the board array to empty
+  // calls for the display to rerender
+  // changes the starting player to the player that wasn't initially first so its fair
   const resetGame = () => {
     for (let i = 0; i < 3; i++) {
       for (let j = 0; j < 3; j++) {
@@ -189,6 +213,22 @@ function createGame() {
       }
     }
     displayController.renderDisplay();
+
+    initialPlayer = initialPlayer === playerO ? playerX : playerO;
+    currentPlayer = initialPlayer;
+
+    messageBox.textContent = `Player${currentPlayer.num === 1 ? "X" : "O"}'s turn`;
+  };
+
+  // resets the scores of the players
+  // it makes sense that you would also reset the game if one was currently being played
+  const resetScore = () => {
+    playerO.score = 0;
+    playerX.score = 0;
+
+    playerOBox.textContent = `PlayerO Score: 0`;
+    playerXBox.textContent = `PlayerX Score: 0`;
+    resetGame();
   };
 
   // put the event listeners on all the boxes
@@ -201,7 +241,22 @@ function createGame() {
     }
   }
 
-  return { resetGame };
+  return { resetGame, resetScore };
 }
 
 let game = createGame();
+
+const playAgainButton = document.createElement("button");
+
+playAgainButton.addEventListener("click", game.resetGame);
+playAgainButton.textContent = "Play Again";
+
+const resetScoreButton = document.createElement("button");
+resetScoreButton.textContent = "Reset Score";
+
+resetScoreButton.addEventListener("click", game.resetScore);
+
+const buttonBox = document.querySelector(".buttonBox");
+
+buttonBox.appendChild(resetScoreButton);
+buttonBox.appendChild(playAgainButton);
